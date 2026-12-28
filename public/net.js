@@ -46,21 +46,42 @@ body.readonly main>#msgs{padding-bottom:20px}
 #auth p{min-height:1.7em}
 @media(max-width:380px){#auth .auth-shell{padding:25px 18px 20px;border-radius:25px}#auth .auth-logo{width:58px;height:58px}}
 
-/* Najva snowy signup panel */
+/* Najva realistic falling snow */
 #auth{
- background:
- radial-gradient(2px 2px at 12% 18%,#fff 98%,transparent),
- radial-gradient(2px 2px at 78% 12%,#fff 98%,transparent),
- radial-gradient(1.5px 1.5px at 34% 72%,#fff 98%,transparent),
- radial-gradient(2px 2px at 88% 82%,#fff 98%,transparent),
- radial-gradient(1.5px 1.5px at 58% 42%,#fff 98%,transparent),
- linear-gradient(145deg,#dff5ff 0%,#a9d8f2 42%,#eaf8ff 100%);
- background-size:190px 190px,230px 230px,170px 170px,210px 210px,160px 160px,cover;
+ background:linear-gradient(145deg,#dff5ff 0%,#a9d8f2 42%,#eaf8ff 100%);
 }
-#auth::before,#auth::after{filter:none;opacity:.7;background:radial-gradient(circle,#ffffffaa 0 2px,transparent 3px);background-size:27px 27px;animation:snowDrift 13s linear infinite}
-#auth::before{width:100%;height:130%;top:-15%;right:0}
-#auth::after{width:100%;height:130%;bottom:-15%;left:0;background-size:39px 39px;animation-duration:19s;animation-direction:reverse}
-@keyframes snowDrift{from{transform:translate3d(0,-25px,0)}to{transform:translate3d(18px,35px,0)}}
+#auth::before,#auth::after{
+ content:"";position:fixed;inset:-12% 0;width:auto;height:auto;border-radius:0;
+ filter:none;pointer-events:none;opacity:.78;z-index:0;
+ background-repeat:repeat;
+ will-change:background-position,transform;
+}
+#auth::before{
+ background-image:
+  radial-gradient(3px 3px at 18px 26px,#ffffffee 96%,transparent),
+  radial-gradient(2px 2px at 83px 91px,#ffffffcc 96%,transparent),
+  radial-gradient(2.5px 2.5px at 142px 48px,#ffffffdd 96%,transparent),
+  radial-gradient(1.5px 1.5px at 211px 133px,#ffffffbb 96%,transparent);
+ background-size:260px 190px,310px 230px,350px 270px,290px 220px;
+ animation:snowFallNear 11s linear infinite;
+}
+#auth::after{
+ background-image:
+  radial-gradient(1.5px 1.5px at 34px 70px,#ffffffb8 96%,transparent),
+  radial-gradient(2px 2px at 119px 18px,#ffffffa8 96%,transparent),
+  radial-gradient(1px 1px at 188px 116px,#ffffffaa 96%,transparent);
+ background-size:220px 170px,280px 210px,330px 250px;
+ opacity:.55;filter:blur(.35px);
+ animation:snowFallFar 18s linear infinite;
+}
+@keyframes snowFallNear{
+ from{background-position:0 -220px,0 -310px,0 -170px,0 -260px;transform:translate3d(0,-2%,0)}
+ to{background-position:45px 900px,-30px 850px,28px 980px,-22px 920px;transform:translate3d(-12px,2%,0)}
+}
+@keyframes snowFallFar{
+ from{background-position:0 -300px,0 -180px,0 -260px;transform:translate3d(0,-2%,0)}
+ to{background-position:-25px 780px,35px 920px,-18px 860px;transform:translate3d(10px,2%,0)}
+}
 #auth .auth-shell{
  border:1px solid #ffffffd9;
  border-radius:32px;
@@ -73,17 +94,19 @@ body.readonly main>#msgs{padding-bottom:20px}
 #auth .auth-shell::before{
  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;border-radius:inherit;
  background-image:
- radial-gradient(2px 2px at 8% 18%,#fff 98%,transparent),
- radial-gradient(2px 2px at 23% 76%,#8bc9ed 98%,transparent),
- radial-gradient(1.5px 1.5px at 42% 34%,#fff 98%,transparent),
- radial-gradient(2px 2px at 67% 84%,#fff 98%,transparent),
- radial-gradient(1.5px 1.5px at 88% 22%,#8bc9ed 98%,transparent),
- radial-gradient(2px 2px at 78% 55%,#fff 98%,transparent);
- background-size:170px 170px,210px 210px,190px 190px,230px 230px,180px 180px,250px 250px;
- opacity:.8;animation:cardSnow 16s linear infinite;
+  radial-gradient(2.5px 2.5px at 18px 25px,#ffffffed 96%,transparent),
+  radial-gradient(1.5px 1.5px at 72px 83px,#8bc9eddd 96%,transparent),
+  radial-gradient(2px 2px at 131px 44px,#ffffffed 96%,transparent),
+  radial-gradient(1px 1px at 188px 112px,#ffffffcc 96%,transparent);
+ background-size:230px 180px,270px 220px,310px 240px,250px 200px;
+ background-repeat:repeat;opacity:.72;will-change:background-position;
+ animation:cardSnowFall 12s linear infinite;
 }
 #auth .auth-shell>*{position:relative;z-index:1}
-@keyframes cardSnow{from{transform:translateY(-12px)}to{transform:translateY(22px)}}
+@keyframes cardSnowFall{
+ from{background-position:0 -180px,0 -240px,0 -200px,0 -160px}
+ to{background-position:24px 520px,-18px 580px,30px 620px,-12px 540px}
+}
 #auth .auth-logo{color:#fff;background:linear-gradient(145deg,#d9f4ff,#70bce8 55%,#397fc1);box-shadow:0 12px 30px #4c9bd766,inset 0 2px 0 #fff;transform:rotate(-5deg)}
 #auth .auth-brand h2{background:linear-gradient(90deg,#17466c,#398cc1,#7bbce8);color:transparent;background-clip:text;-webkit-background-clip:text}
 #auth .auth-brand small,#auth .auth-sub{color:#55748d}

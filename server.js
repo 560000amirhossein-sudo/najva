@@ -5,7 +5,8 @@ const {WebSocketServer}=require('ws');
 const PORT=+process.env.PORT||3000;
 const DATA=process.env.DATA_DIR||path.join(__dirname,'data');
 const UP=path.join(DATA,'uploads'),DB=path.join(DATA,'db.json'),PUB=path.join(__dirname,'public');
-const SUPABASE_URL=(process.env.SUPABASE_URL||'https://htnhnvfksqjilatlnxvu.supabase.co').replace(/\\/$/,'');\nconst SUPABASE_KEY=process.env.SUPABASE_PUBLISHABLE_KEY||process.env.SUPABASE_ANON_KEY||'';
+const SUPABASE_URL=(process.env.SUPABASE_URL||'https://htnhnvfksqjilatlnxvu.supabase.co').replace(/\/$/,'');
+const SUPABASE_KEY=process.env.SUPABASE_PUBLISHABLE_KEY||process.env.SUPABASE_ANON_KEY||'';
 const MAX_FILE=(+process.env.MAX_FILE_MB||20)*1048576;
 const QUOTA=(+process.env.QUOTA_MB||300)*1048576;        // سهم هر کاربر
 const MAX_CALL=+process.env.MAX_CALL||8;                 // تماس مستقیم بین دستگاه‌ها (mesh)
@@ -247,7 +248,7 @@ async function auth(ws,q){
   try{
     if(q.a==='register'){
       const email=String(q.email||'').trim().toLowerCase(),u=String(q.u||'').trim().toLowerCase(),p=String(q.p||''),name=clean(q.name,30)||u;
-      if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return send(ws,{e:'authfail',t:'ایمیل معتبر وارد کن.'});
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return send(ws,{e:'authfail',t:'ایمیل معتبر وارد کن.'});
       if(!/^[a-z0-9_]{3,20}$/.test(u))return send(ws,{e:'authfail',t:'نام کاربری باید ۳ تا ۲۰ حرف انگلیسی، عدد یا _ باشد.'});
       if(p.length<8||p.length>100)return send(ws,{e:'authfail',t:'رمز باید حداقل ۸ نویسه داشته باشد.'});
       if(Object.values(db.users).some(x=>x.u===u))return send(ws,{e:'authfail',t:'این نام کاربری قبلاً گرفته شده است.'});

@@ -49,3 +49,7 @@ npm start
 - پیام‌ها رمزنگاری سرتاسری ندارند.
 - اعلان و زنگ تماس وقتی برنامه بسته است تضمین نمی‌شود.
 - تماس گروهی از نوع اتصال مستقیم بین دستگاه‌هاست و برای جمع‌های بزرگ به سرور رسانه نیاز دارد.
+
+
+## Authentication update (username-only)
+New accounts use a username and password. Email is optional profile contact information and is not used for sign-in or verification. The server maps usernames to internal Supabase Auth email aliases at `@accounts.najva.invalid`. **Before deploying this change, disable email confirmations in Supabase Authentication settings** so signup returns a session immediately. Accounts without a real email cannot use email-based password recovery. Existing accounts created with the former email-based flow may need to continue signing in with their original email until migrated.

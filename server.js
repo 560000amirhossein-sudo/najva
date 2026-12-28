@@ -270,8 +270,11 @@ async function auth(ws,q){
           throw loginError;
         }
       }
-      if(data.session)return activateSession(ws,data.session);
-      return send(ws,{e:'authfail',t:'حساب ایجاد شد، اما نشست ورود ساخته نشد. تنظیم Confirm email در Supabase باید خاموش باشد.'});
+      // Supabase Auth REST returns tokens at the top level, not inside data.session.
+      // Normalize both the signup and password-token responses before activating the session.
+      const session=data.session || (data.access_token ? data : null);
+      if(session)return activateSession(ws,session);
+      return send(ws,{e:'authfail',t:'حساب ساخته شد، اما Supabase توکن ورود برنگرداند. از بخش ورود دوباره امتحان کن.'});
     }
     if(q.a==='login'){
       const identifier=String(q.u||q.email||'').trim().toLowerCase(),p=String(q.p||'');

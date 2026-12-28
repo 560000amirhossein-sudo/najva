@@ -198,7 +198,8 @@ const on={
     render(true);
     if(joinCode){raw({a:'join',code:joinCode});history.replaceState(null,'',location.pathname)}
   },
-  verifySent(p){q('#auth')?._setVerify?.(p.email);q('#auth')?._setMessage?.(p.t)},\n  authfail(p){token=null;refreshToken=null;try{localStorage.removeItem('najva_rt');localStorage.removeItem('aptok')}catch{}showAuth(p.t)},
+  verifySent(p){q('#auth')?._setVerify?.(p.email);q('#auth')?._setMessage?.(p.t)},
+  authfail(p){token=null;refreshToken=null;try{localStorage.removeItem('najva_rt');localStorage.removeItem('aptok')}catch{}showAuth(p.t)},
   chat(p){const k=toKey(p.chat.id);addChat(p.chat);paintAll(k)},
   made(p){
     if(!p.id){removeChat(p.tmp);render();return note('ساختن انجام نشد')}

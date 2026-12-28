@@ -114,7 +114,7 @@ function showAuth(msg=''){
       f.elements.email.readOnly=mode==='verify';
       f.elements.p.required=mode!=='verify';f.elements.u.required=mode==='register';f.elements.code.required=mode==='verify';
       f.elements.p.autocomplete=mode==='register'?'new-password':'current-password';
-      f.querySelector('#auth-heading').textContent=mode==='register'?'ساخت حساب جدید':mode==='verify'?'یک قدم تا ورود':'خوش اومدی 👋';
+      o.querySelector('#auth-heading').textContent=mode==='register'?'ساخت حساب جدید':mode==='verify'?'یک قدم تا ورود':'خوش اومدی 👋';
       f.parentElement.querySelector('.auth-sub').textContent=mode==='register'?'اطلاعاتت را وارد کن تا کد تأیید برایت ارسال شود.':mode==='verify'?'کد شش‌رقمی ارسال‌شده به ایمیلت را وارد کن.':'برای ادامه، وارد حساب خودت شو یا یک حساب تازه بساز.';
       f.querySelector('.primary').textContent=mode==='register'?'ارسال کد تأیید':mode==='verify'?'تأیید ایمیل و ورود':'ورود';
       alt.textContent=mode==='login'?'حساب نداری؟ ثبت‌نام کن':mode==='register'?'حساب داری؟ وارد شو':'بازگشت به ورود';

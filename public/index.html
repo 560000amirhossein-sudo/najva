@@ -257,7 +257,7 @@ body.winter main .b.big{background:none;backdrop-filter:none}
 <body>
 <div id="app">
 <aside>
-<header><div class="scene"><div class="cube logo"><i>آ</i><i>پ</i><i>✦</i><i>✦</i><i>پ</i><i>آ</i></div></div><h1>آریا پیوند</h1><button class="round" id="theme" aria-label="تغییر رنگ">🎨</button></header>
+<header><div class="scene"><div class="cube logo"><i>آ</i><i>پ</i><i>✦</i><i>✦</i><i>پ</i><i>آ</i></div></div><h1>نجوا</h1><button class="round" id="theme" aria-label="تغییر رنگ">🎨</button></header>
 <input id="q" placeholder="جست‌وجو در گفتگوها و پیام‌ها" aria-label="جست‌وجو">
 <div id="list"></div>
 </aside>
@@ -384,7 +384,7 @@ $('#msgs').ontouchstart=e=>{sb=e.target.closest('.b');sx=e.touches[0].clientX;sy
 $('#msgs').ontouchmove=e=>{if(!sb)return;const x=e.touches[0].clientX-sx,y=e.touches[0].clientY-sy;if(!dx&&Math.abs(y)>10&&Math.abs(y)>Math.abs(x)){sb=null;return}if(dx||x>10){dx=Math.max(1,Math.min(x,80));sb.style.transform=`translateX(${dx}px)`}};
 $('#msgs').ontouchend=()=>{if(!sb)return;sb.style.transform='';if(dx>55){reply=+sb.dataset.id;edit=null;render();$('#txt').focus()}sb=null};
 themes.splice(0,3,['#6e52d9','#b8a4ff'],['#2f6fd0','#6fd3e8'],['#b83a72','#ffab7a']);paint();
-document.body.insertAdjacentHTML('beforeend',`<div id="splash">${$('.logo').parentNode.outerHTML}<span>آریا پیوند</span></div>`);
+document.body.insertAdjacentHTML('beforeend',`<div id="splash">${$('.logo').parentNode.outerHTML}<span>نجوا</span></div>`);
 setTimeout(()=>$('#splash').remove(),1700);
 apply();render(true);
 P.seek='M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4';P.down='M5 9l7 7 7-7';
@@ -471,7 +471,7 @@ s.innerHTML=`<div class="sh"><button class="round" data-back aria-label="برگ�
 +card('p','lock','حریم خصوصی',sw('hide','تار کردن پیش‌نمایش پیام‌ها'))
 +card('d','box','ذخیره‌سازی',`<p>حجم داده‌ها: حدود ${fa(Math.ceil(size/1024))} کیلوبایت</p><button class="wipe" data-w>خروج از حساب</button>`)
 +card('l','lang','زبان برنامه','<p>فعلاً فقط فارسی.</p>')
-+card('i','info','دربارهٔ آریا پیوند','<p>پیام‌رسان آریا پیوند. پیام‌ها روی سرور خودتان نگه‌داری می‌شوند.</p>')}
++card('i','info','دربارهٔ نجوا','<p>پیام‌رسان نجوا. پیام‌ها روی سرور خودتان نگه‌داری می‌شوند.</p>')}
 $('#set').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
 if('back' in d){$('#set').hidden=true;list();return}
 if(d.g)pr[d.g]=!pr[d.g];
@@ -488,7 +488,7 @@ const _a=add;add=o=>{_a(o);beep()};
 look();
 P.go='M15 5l-7 7 7 7';
 let page='';
-const ROWS=[['u','user','#3b82f6','حساب کاربری'],['a','art','#f59e0b','ظاهر و گفتگو'],['n','bell','#ef4444','اعلان‌ها و صداها'],['p','lock','#10b981','حریم خصوصی و امنیت'],['d','box','#06b6d4','ذخیره‌سازی و داده'],['l','lang','#8b5cf6','زبان برنامه'],['i','info','#64748b','دربارهٔ آریا پیوند']];
+const ROWS=[['u','user','#3b82f6','حساب کاربری'],['a','art','#f59e0b','ظاهر و گفتگو'],['n','bell','#ef4444','اعلان‌ها و صداها'],['p','lock','#10b981','حریم خصوصی و امنیت'],['d','box','#06b6d4','ذخیره‌سازی و داده'],['l','lang','#8b5cf6','زبان برنامه'],['i','info','#64748b','دربارهٔ نجوا']];
 const grp=h=>`<div class="grp">${h}</div>`;
 const inp=(k,t)=>`<input data-s="${k}" maxlength="60" placeholder="${t}" aria-label="${t}" value="${esc(pr[k]||'')}">`;
 const B={
@@ -498,7 +498,7 @@ n:()=>grp(sw('snd','صدای ارسال')+sw('vib','لرزش پنل پایین')
 p:()=>grp(sw('hide','تار کردن پیش‌نمایش پیام‌ها')),
 d:()=>grp('<button class="wipe" data-w>خروج از حساب</button>'),
 l:()=>grp('<p>فعلاً فقط فارسی.</p>'),
-i:()=>grp('<p>پیام‌رسان آریا پیوند. پیام‌ها روی سرور خودتان نگه‌داری می‌شوند.</p>')};
+i:()=>grp('<p>پیام‌رسان نجوا. پیام‌ها روی سرور خودتان نگه‌داری می‌شوند.</p>')};
 drawSet=()=>{const name=pr.me||'کاربر آریا',row=([id,i,c,t])=>`<button class="tr" data-p="${id}"><i style="background:${c}">${ic(i)}</i><span>${t}</span>${ic('go')}</button>`;
 $('#set').innerHTML=`<div class="sh"><button class="round" data-back aria-label="برگشت">${ic('back')}</button><h2>${page?ROWS.find(r=>r[0]===page)[3]:'تنظیمات'}</h2></div>`+(page?B[page]():`<div class="me"><span class="av">${esc([...name][0])}</span><b>${esc(name)}</b><small>${pr.uname?'@'+esc(pr.uname.replace(/^@/,'')):esc(pr.bio||'')}</small></div>`+grp(ROWS.slice(0,6).map(row).join(''))+grp(row(ROWS[6])))};
 const setOld=$('#set').onclick;
@@ -954,7 +954,7 @@ const walls=[0,90,180,270].map(a=>`<b class="wall" style="transform:rotateY(${a}
 const roof=[0,180].map(a=>`<b class="roof" style="transform:rotateY(${a}deg) translateZ(20px) rotateX(46deg)"></b>`).join('');
 const snow=Array.from({length:14},(_,i)=>`<i class="fl" style="left:${12+(i*47)%120}px;animation-duration:${3+i%4}s;animation-delay:-${(i*.71)%4}s"></i>`).join('');
 const o=document.createElement('div');o.id='orb';o.setAttribute('role','button');o.setAttribute('aria-label','گوی برفی، برای تکان دادن لمس کن');
-o.innerHTML=`<i class="sky"></i><i class="view"><i class="cam"><i class="world"><i class="ground"></i>${walls}${roof}${trees}</i></i></i><i class="sky" style="background:none">${snow}</i><i class="glass"></i><b class="base">آریا پیوند</b>`;
+o.innerHTML=`<i class="sky"></i><i class="view"><i class="cam"><i class="world"><i class="ground"></i>${walls}${roof}${trees}</i></i></i><i class="sky" style="background:none">${snow}</i><i class="glass"></i><b class="base">نجوا</b>`;
 document.querySelector('#globe').before(o);
 o.onclick=()=>{o.classList.remove('shake');void o.offsetWidth;o.classList.add('shake');setTimeout(()=>o.classList.remove('shake'),900)};
 })();

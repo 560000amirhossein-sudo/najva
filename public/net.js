@@ -143,6 +143,32 @@ body.readonly main>#msgs{padding-bottom:20px}
 #ring-in{z-index:41}#ring-in .row2{display:flex;gap:40px;margin-top:40px}#ring-in .row2 button{width:68px;height:68px;border-radius:50%;font-size:28px}
 `));
 
+document.head.append(el('style',{},`
+/* Reuse the same 3D winter globe inside Najva authentication */
+#auth-orb{display:block!important;position:relative;flex:none;width:168px;height:178px;margin:-8px auto -4px;zoom:.68;cursor:pointer;direction:ltr;-webkit-tap-highlight-color:transparent}
+#auth-orb i,#auth-orb b{position:absolute;display:block}
+#auth-orb .sky{left:10px;top:4px;width:148px;height:148px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 72% 24%,#fffbe8 0 9px,#fde68a55 10px,#0000 24px),linear-gradient(160deg,#0000 25%,#34d39955 38%,#a78bfa44 50%,#0000 62%),linear-gradient(#050b2a,#163a6b 65%,#3b6ea5)}
+#auth-orb .view{left:84px;top:108px;width:0;height:0;perspective:420px}
+#auth-orb .cam,#auth-orb .world,#auth-orb .item,#auth-orb .world b,#auth-orb .world i{transform-style:preserve-3d}
+#auth-orb .cam{transform:rotateX(-16deg)}
+#auth-orb .world{animation:authTurn3 14s linear infinite}
+@keyframes authTurn3{to{transform:rotateY(360deg)}}
+#auth-orb .ground{left:-60px;top:-60px;width:120px;height:120px;border-radius:50%;transform:rotateX(90deg);background:radial-gradient(#fff 30%,#dbeafe 62%,#93c5fd)}
+#auth-orb .tree b{left:-11px;bottom:0;width:22px;height:40px;background:linear-gradient(#f0f9ff 0 14%,#2f8f7a 30%,#0f4c45);clip-path:polygon(50% 0,74% 34%,62% 34%,88% 66%,72% 66%,100% 100%,0 100%,28% 66%,12% 66%,38% 34%,26% 34%)}
+#auth-orb .tree b+b{transform:rotateY(90deg)}
+#auth-orb .wall{left:-17px;bottom:0;width:34px;height:24px;background:linear-gradient(#a8552f,#6b2f1d)}
+#auth-orb .wall::after{content:'';position:absolute;left:11px;top:7px;width:12px;height:11px;border-radius:3px 3px 0 0;background:#ffd66b;box-shadow:0 0 9px 3px #ffb84d99}
+#auth-orb .roof{left:-21px;bottom:21px;width:42px;height:27px;transform-origin:50% 100%;background:linear-gradient(#fff,#cfe6ff 75%,#9cc4ee)}
+#auth-orb .glass{left:10px;top:4px;width:148px;height:148px;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse 30px 16px at 31% 21%,#ffffffcc,#fff0),radial-gradient(circle,#0000 58%,#bae6fd33 68%,#e0f2feaa 72%);box-shadow:inset -10px -12px 24px #0ea5e955,inset 8px 8px 18px #ffffff44,0 0 30px -4px #7dd3fc}
+#auth-orb .base{left:32px;top:142px;width:104px;height:32px;border-radius:10px 10px 50% 50%/10px 10px 16px 16px;background:linear-gradient(90deg,#172554,#60a5fa 35%,#e0f2fe 50%,#3b82f6 65%,#172554);color:#06122e;font:900 13px/32px Vazirmatn,Tahoma,sans-serif;text-align:center;font-style:normal}
+#auth-orb .fl{top:0;width:4px;height:4px;border-radius:50%;background:#fff;animation:authDrop linear infinite}
+@keyframes authDrop{to{transform:translate(9px,148px)}}
+#auth-orb.shake{animation:authShake .5s}
+#auth-orb.shake .fl{animation-duration:.8s!important}
+@keyframes authShake{20%{transform:rotate(-9deg)}45%{transform:rotate(8deg)}70%{transform:rotate(-4deg)}}
+@media(prefers-reduced-motion:reduce){#auth-orb,#auth-orb *{animation:none!important}}
+`));
+
 /* ---------- اتصال ---------- */
 let ws,me=null,token=null,refreshToken=ls.get('najva_rt'),ready=false,retry=1000,savedId=null,ice=[];
 const srv=new Map();      // کلید محلی -> اطلاعات گفتگو از سرور
@@ -166,6 +192,7 @@ function showAuth(msg=''){
   if(!o){
     o=el('div',{id:'auth'},`<section class="auth-shell" aria-labelledby="auth-heading">
 <div class="auth-brand"><div class="auth-logo" aria-hidden="true">ن</div><h2>نجوا</h2><small>پیام‌هایت، نزدیک‌تر از همیشه</small></div>
+<div id="auth-orb" role="button" aria-label="گوی برفی سه‌بعدی نجوا، برای تکان دادن لمس کن"></div>
 <div class="auth-title" id="auth-heading">خوش اومدی 👋</div>
 <div class="auth-sub">برای ادامه، وارد حساب خودت شو یا یک حساب تازه بساز.</div>
 <form novalidate>
@@ -178,6 +205,13 @@ function showAuth(msg=''){
 </form><p class="status" aria-live="polite" role="status"></p>
 <div class="auth-foot">ورود با نام کاربری و رمز عبور</div></section>`);
     document.body.append(o);
+    (()=>{const trees=[[0,46],[55,44],[115,48],[180,45],[235,47],[300,43]].map(([a,r],i)=>`<i class="item tree" style="transform:rotateY(${a}deg) translateZ(${r}px) scale(${i%2?.75:1})"><b></b><b></b></i>`).join('');
+      const walls=[0,90,180,270].map(a=>`<b class="wall" style="transform:rotateY(${a}deg) translateZ(17px)"></b>`).join('');
+      const roof=[0,180].map(a=>`<b class="roof" style="transform:rotateY(${a}deg) translateZ(20px) rotateX(46deg)"></b>`).join('');
+      const snow=Array.from({length:14},(_,i)=>`<i class="fl" style="left:${12+(i*47)%120}px;animation-duration:${3+i%4}s;animation-delay:-${(i*.71)%4}s"></i>`).join('');
+      const globe=q('#auth-orb');globe.innerHTML=`<i class="sky"></i><i class="view"><i class="cam"><i class="world"><i class="ground"></i>${walls}${roof}${trees}</i></i></i><i class="sky" style="background:none">${snow}</i><i class="glass"></i><b class="base">نجوا</b>`;
+      globe.onclick=()=>{globe.classList.remove('shake');void globe.offsetWidth;globe.classList.add('shake');setTimeout(()=>globe.classList.remove('shake'),900)};
+    })();
     const f=o.querySelector('form'),status=o.querySelector('.status'),alt=o.querySelector('.alt');
     let mode='login';
     const paint=()=>{

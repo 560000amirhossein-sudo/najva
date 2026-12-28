@@ -5,7 +5,7 @@ const {WebSocketServer}=require('ws');
 const PORT=+process.env.PORT||3000;
 const DATA=process.env.DATA_DIR||path.join(__dirname,'data');
 const UP=path.join(DATA,'uploads'),DB=path.join(DATA,'db.json'),PUB=path.join(__dirname,'public');
-const SIGNUP_CODE=process.env.SIGNUP_CODE||'';          // اگر تنظیم شود، ثبت‌نام فقط با این کد
+const SUPABASE_URL=(process.env.SUPABASE_URL||'https://htnhnvfksqjilatlnxvu.supabase.co').replace(/\\/$/,'');\nconst SUPABASE_KEY=process.env.SUPABASE_PUBLISHABLE_KEY||process.env.SUPABASE_ANON_KEY||'';
 const MAX_FILE=(+process.env.MAX_FILE_MB||20)*1048576;
 const QUOTA=(+process.env.QUOTA_MB||300)*1048576;        // سهم هر کاربر
 const MAX_CALL=+process.env.MAX_CALL||8;                 // تماس مستقیم بین دستگاه‌ها (mesh)
@@ -193,7 +193,7 @@ function handle(ws,q){
       touch();break}
     case'rename':{const name=clean(q.name,30);if(mem&&mem.owner===uid&&name){mem.name=name;touch();pushChat(mem)}break}
     case'profile':{const name=clean(q.name,30);if(!name)return;db.users[uid].name=name;touch();visible(uid).forEach(pushChat);break}
-    case'logout':{const t=db.users[uid].tokens;const i=t.indexOf(ws.th);if(i>=0)t.splice(i,1);touch();ws.close();break}
+    case'logout':{ws.close();break}
     case'call':if(mem&&mem.type!=='s')joinCall(ws,mem,q.video);break;
     case'decline':{const k=mem&&mem.type==='p'&&calls.get(mem.id);if(k&&!k.answered&&k.caller!==uid)endCall(k,'declined');break}
     case'hang':leaveCall(ws);break;
@@ -212,34 +212,73 @@ const hits=new Map();
 function limited(key,max,ms){const n=Date.now();let h=hits.get(key);if(!h||n>h.until)hits.set(key,h={n:0,until:n+ms});return ++h.n>max}
 setInterval(()=>{const n=Date.now();for(const [k,h] of hits)if(n>h.until)hits.delete(k)},60000);
 
-async function auth(ws,q){
-  let user,token;
-  if(q.a==='auth'){const th=sha(String(q.token));user=Object.values(db.users).find(x=>x.tokens.includes(th));token=q.token;
-    if(!user)return send(ws,{e:'authfail',t:'دوباره وارد شو'})}
-  else{
-    if(limited('auth:'+ws.ip,20,6e5))return send(ws,{e:'authfail',t:'تلاش زیاد بود؛ چند دقیقه دیگر'});
-    const u=String(q.u||'').trim().toLowerCase(),p=String(q.p||'');
-    if(!/^[a-z0-9_]{3,20}$/.test(u))return send(ws,{e:'authfail',t:'نام کاربری: ۳ تا ۲۰ حرف انگلیسی، عدد یا _'});
-    if(p.length<8||p.length>100)return send(ws,{e:'authfail',t:'رمز باید حداقل ۸ نویسه باشد'});
-    user=Object.values(db.users).find(x=>x.u===u);
-    if(q.a==='register'){
-      if(SIGNUP_CODE&&q.code!==SIGNUP_CODE)return send(ws,{e:'authfail',t:'کد ثبت‌نام درست نیست'});
-      const salt=rid(16),hash=(await hashPw(p,salt)).toString('hex');
-      if(Object.values(db.users).some(x=>x.u===u))return send(ws,{e:'authfail',t:'این نام کاربری گرفته شده'});
-      user={id:'u'+rid(8),u,name:clean(q.name,30)||u,salt,hash,tokens:[],seen:Date.now()};db.users[user.id]=user;
-      newChat('s',[user.id],'پیام‌های ذخیره‌شده',user.id);
-    }else{
-      const got=await hashPw(p,user?.salt||'none');
-      if(!user||!crypto.timingSafeEqual(got,Buffer.from(user.hash,'hex')))return send(ws,{e:'authfail',t:'نام کاربری یا رمز اشتباه است'});
-    }
-    token=rid(32);user.tokens=[...user.tokens,sha(token)].slice(-5);touch();
-  }
-  if(ws.uid||ws.readyState!==1)return;
-  ws.uid=user.id;ws.th=sha(token);
+async function sbRequest(endpoint, body) {
+  if(!SUPABASE_URL || !SUPABASE_KEY) throw new Error('تنظیمات اتصال نجوا به Supabase کامل نیست');
+  const response=await fetch(SUPABASE_URL+endpoint,{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(data.msg||data.message||data.error_description||data.error||'درخواست احراز هویت ناموفق بود');
+  return data;
+}
+async function sbUser(accessToken) {
+  if(!SUPABASE_URL || !SUPABASE_KEY || !accessToken) return null;
+  const r=await fetch(SUPABASE_URL+'/auth/v1/user',{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+accessToken}});
+  if(!r.ok)return null;
+  return r.json();
+}
+async function activateSession(ws, session) {
+  const access=session.access_token, su=session.user || await sbUser(access);
+  if(!su || !(su.email_confirmed_at || su.confirmed_at)) return send(ws,{e:'authfail',t:'ابتدا ایمیلت را با کد تأیید کن.'});
+  const meta=su.user_metadata||{}, u=String(meta.username||'').toLowerCase();
+  if(!/^[a-z0-9_]{3,20}$/.test(u)) return send(ws,{e:'authfail',t:'نام کاربری حساب معتبر نیست. دوباره ثبت‌نام کن.'});
+  let user=Object.values(db.users).find(x=>x.id==='u'+su.id);
+  const clash=Object.values(db.users).find(x=>x.u===u&&x.id!=='u'+su.id);
+  if(clash)return send(ws,{e:'authfail',t:'این نام کاربری قبلاً انتخاب شده است.'});
+  if(!user){user={id:'u'+su.id,u,name:clean(meta.display_name,30)||u,email:su.email,photo:'',tokens:[],seen:Date.now()};db.users[user.id]=user;newChat('s',[user.id],'پیام‌های ذخیره‌شده',user.id)}
+  else{user.u=u;user.name=clean(meta.display_name,30)||user.name||u;user.email=su.email}
+  touch();if(ws.uid||ws.readyState!==1)return;
+  ws.uid=user.id;ws.accessToken=access;
   if(!socks.has(user.id))socks.set(user.id,new Set());socks.get(user.id).add(ws);
-  send(ws,{e:'ready',me:{id:user.id,u:user.u,name:user.name,photo:user.photo||''},token,chats:visible(user.id).map(c=>chatView(c,user.id))});
+  send(ws,{e:'ready',me:{id:user.id,u:user.u,name:user.name,photo:user.photo||'',email:user.email||''},token:access,refresh_token:session.refresh_token||'',chats:visible(user.id).map(c=>chatView(c,user.id))});
   contacts(user.id).forEach(u=>toUser(u,{e:'presence',uid:user.id,online:true}));
   for(const c of visible(user.id)){const k=calls.get(c.id);if(c.type==='p'&&k&&!k.answered&&k.caller!==user.id)send(ws,{e:'ring',c:c.id,video:k.video,name:db.users[k.caller].name})}
+}
+async function auth(ws,q){
+  if(limited('auth:'+ws.ip,25,6e5))return send(ws,{e:'authfail',t:'تلاش زیاد بود؛ کمی بعد دوباره امتحان کن.'});
+  try{
+    if(q.a==='register'){
+      const email=String(q.email||'').trim().toLowerCase(),u=String(q.u||'').trim().toLowerCase(),p=String(q.p||''),name=clean(q.name,30)||u;
+      if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return send(ws,{e:'authfail',t:'ایمیل معتبر وارد کن.'});
+      if(!/^[a-z0-9_]{3,20}$/.test(u))return send(ws,{e:'authfail',t:'نام کاربری باید ۳ تا ۲۰ حرف انگلیسی، عدد یا _ باشد.'});
+      if(p.length<8||p.length>100)return send(ws,{e:'authfail',t:'رمز باید حداقل ۸ نویسه داشته باشد.'});
+      if(Object.values(db.users).some(x=>x.u===u))return send(ws,{e:'authfail',t:'این نام کاربری قبلاً گرفته شده است.'});
+      const data=await sbRequest('/auth/v1/signup',{email,password:p,data:{username:u,display_name:name}});
+      if(data.session)return activateSession(ws,data.session);
+      return send(ws,{e:'verifySent',email,t:'کد تأیید برای ایمیلت ارسال شد.'});
+    }
+    if(q.a==='verify'){
+      const email=String(q.email||'').trim().toLowerCase(),code=String(q.code||'').trim();
+      if(!email||!/^\\d{6}$/.test(code))return send(ws,{e:'authfail',t:'ایمیل و کد ۶ رقمی را درست وارد کن.'});
+      return activateSession(ws,await sbRequest('/auth/v1/verify',{type:'signup',email,token:code}));
+    }
+    if(q.a==='login'){
+      const email=String(q.email||'').trim().toLowerCase(),p=String(q.p||'');
+      if(!email||!p)return send(ws,{e:'authfail',t:'ایمیل و رمز عبور را وارد کن.'});
+      return activateSession(ws,await sbRequest('/auth/v1/token?grant_type=password',{email,password:p}));
+    }
+    if(q.a==='auth'){
+      if(q.refresh_token)return activateSession(ws,await sbRequest('/auth/v1/token?grant_type=refresh_token',{refresh_token:String(q.refresh_token)}));
+      const su=await sbUser(String(q.token||''));if(!su)return send(ws,{e:'authfail',t:'نشستت منقضی شده؛ دوباره وارد شو.'});
+      return activateSession(ws,{access_token:q.token,user:su,refresh_token:''});
+    }
+    if(q.a==='logout'){ws.close();return}
+  }catch(e){
+    const m=String(e.message||'');
+    if(/email_not_confirmed|Email not confirmed/i.test(m))return send(ws,{e:'authfail',t:'ایمیلت هنوز تأیید نشده است. کد ایمیل را وارد کن.'});
+    if(/invalid login credentials/i.test(m))return send(ws,{e:'authfail',t:'ایمیل یا رمز عبور اشتباه است.'});
+    if(/already registered|user already registered/i.test(m))return send(ws,{e:'authfail',t:'این ایمیل قبلاً ثبت شده است.'});
+    if(/rate limit|too many requests|over_email_send_rate_limit/i.test(m))return send(ws,{e:'authfail',t:'محدودیت ارسال ایمیل فعال شده؛ کمی بعد دوباره امتحان کن.'});
+    send(ws,{e:'authfail',t:m.slice(0,220)});
+  }
 }
 
 /* ---------- HTTP ---------- */
@@ -263,10 +302,11 @@ const server=http.createServer((req,res)=>{
     res.writeHead(200,{...h,'Content-Length':size});return fs.createReadStream(file).pipe(res);
   }
   if(req.method==='POST'&&url.pathname==='/upload'){
-    const th=sha(String(req.headers.authorization||'').replace(/^Bearer /,''));
-    const user=Object.values(db.users).find(x=>x.tokens.includes(th));
+    const access=String(req.headers.authorization||'').replace(/^Bearer /,'');
+    const authUser=await sbUser(access);
+    const user=authUser&&Object.values(db.users).find(x=>x.id==='u'+authUser.id);
     const fail=(code)=>{res.writeHead(code,{Connection:'close'});res.end()};
-    if(!user)return fail(401);
+    if(!user || !(authUser.email_confirmed_at||authUser.confirmed_at))return fail(401);
     const used=Object.values(db.files).reduce((n,x)=>n+(x.uid===user.id?x.size:0),0);
     if(+req.headers['content-length']>MAX_FILE||used>=QUOTA||limited('up:'+user.id,60,6e4))return fail(413);
     const ext=(url.searchParams.get('ext')||'bin').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8)||'bin';
@@ -302,4 +342,4 @@ setInterval(()=>wss.clients.forEach(ws=>{if(!ws.alive)return ws.terminate();ws.a
 // پیام‌های خودنابودشونده
 setInterval(()=>{const n=Date.now();for(const c of Object.values(db.chats))for(const m of c.msgs.filter(m=>m.exp&&m.exp<=n)){c.msgs.splice(c.msgs.indexOf(m),1);touch();each(c,u=>toUser(u,{e:'gone',c:c.id,id:m.id}))}},1000);
 
-server.listen(PORT,()=>console.log('آریا پیوند: http://localhost:'+PORT));
+server.listen(PORT,()=>console.log('نجوا: http://localhost:'+PORT));

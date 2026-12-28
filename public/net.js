@@ -69,6 +69,21 @@ body.readonly main>#msgs{padding-bottom:20px}
  color:#18324b;
  backdrop-filter:blur(22px);
 }
+#auth .auth-shell{isolation:isolate;overflow:hidden}
+#auth .auth-shell::before{
+ content:"";position:absolute;inset:0;z-index:0;pointer-events:none;border-radius:inherit;
+ background-image:
+ radial-gradient(2px 2px at 8% 18%,#fff 98%,transparent),
+ radial-gradient(2px 2px at 23% 76%,#8bc9ed 98%,transparent),
+ radial-gradient(1.5px 1.5px at 42% 34%,#fff 98%,transparent),
+ radial-gradient(2px 2px at 67% 84%,#fff 98%,transparent),
+ radial-gradient(1.5px 1.5px at 88% 22%,#8bc9ed 98%,transparent),
+ radial-gradient(2px 2px at 78% 55%,#fff 98%,transparent);
+ background-size:170px 170px,210px 210px,190px 190px,230px 230px,180px 180px,250px 250px;
+ opacity:.8;animation:cardSnow 16s linear infinite;
+}
+#auth .auth-shell>*{position:relative;z-index:1}
+@keyframes cardSnow{from{transform:translateY(-12px)}to{transform:translateY(22px)}}
 #auth .auth-logo{color:#fff;background:linear-gradient(145deg,#d9f4ff,#70bce8 55%,#397fc1);box-shadow:0 12px 30px #4c9bd766,inset 0 2px 0 #fff;transform:rotate(-5deg)}
 #auth .auth-brand h2{background:linear-gradient(90deg,#17466c,#398cc1,#7bbce8);color:transparent;background-clip:text;-webkit-background-clip:text}
 #auth .auth-brand small,#auth .auth-sub{color:#55748d}

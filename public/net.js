@@ -85,7 +85,7 @@ function connect(first){
   ws.onclose=()=>{const was=ready;ready=false;cleanupCall();q('#ring-in')?.remove();if(was)note('اتصال قطع شد؛ در حال تلاش دوباره…');setTimeout(()=>connect(),retry);retry=Math.min(retry*2,15000)};
 }
 
-/* ---------- ورود و تأیید ایمیل ---------- */
+/* ---------- ورود و ثبت‌نام ---------- */
 function showAuth(msg=''){
   let o=q('#auth');
   if(!o){
@@ -94,50 +94,40 @@ function showAuth(msg=''){
 <div class="auth-title" id="auth-heading">خوش اومدی 👋</div>
 <div class="auth-sub">برای ادامه، وارد حساب خودت شو یا یک حساب تازه بساز.</div>
 <form novalidate>
-<div class="field"><label for="najva-email">ایمیل</label><input id="najva-email" name="email" type="email" placeholder="name@example.com" autocomplete="email" inputmode="email" dir="ltr" required></div>
 <div class="field" data-field="username" hidden><label for="najva-user">نام کاربری</label><input id="najva-user" name="u" placeholder="username" autocomplete="username" dir="ltr" maxlength="20"></div>
 <div class="field" data-field="displayname" hidden><label for="najva-name">نام نمایشی</label><input id="najva-name" name="name" placeholder="نامی که دیگران می‌بینند" maxlength="30"></div>
+<div class="field" data-field="email" hidden><label for="najva-email">ایمیل (اختیاری)</label><input id="najva-email" name="email" type="email" placeholder="name@example.com" autocomplete="email" inputmode="email" dir="ltr"></div>
 <div class="field" data-field="password"><label for="najva-password">رمز عبور</label><input id="najva-password" name="p" type="password" placeholder="حداقل ۸ نویسه" autocomplete="current-password" dir="ltr" minlength="8" required></div>
-<div class="field" data-field="code" hidden><label for="najva-code">کد تأیید ایمیل</label><input id="najva-code" name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="ــــــ" maxlength="6" pattern="[0-9]{6}" dir="ltr"></div>
 <button class="primary" type="submit">ورود</button>
 <button type="button" class="alt">حساب نداری؟ ثبت‌نام کن</button>
 </form><p class="status" aria-live="polite" role="status"></p>
-<div class="auth-foot">ورود امن با تأیید ایمیل</div></section>`);
+<div class="auth-foot">ورود با نام کاربری و رمز عبور</div></section>`);
     document.body.append(o);
     const f=o.querySelector('form'),status=o.querySelector('.status'),alt=o.querySelector('.alt');
-    let mode='login',pendingEmail='';
+    let mode='login';
     const paint=()=>{
       f.querySelector('[data-field="username"]').hidden=mode!=='register';
       f.querySelector('[data-field="displayname"]').hidden=mode!=='register';
-      f.querySelector('[data-field="code"]').hidden=mode!=='verify';
-      f.querySelector('[data-field="password"]').hidden=mode==='verify';
-      f.elements.email.readOnly=mode==='verify';
-      f.elements.p.required=mode!=='verify';f.elements.u.required=mode==='register';f.elements.code.required=mode==='verify';
+      f.querySelector('[data-field="email"]').hidden=mode!=='register';
+      f.elements.p.required=true;f.elements.u.required=mode==='register';
       f.elements.p.autocomplete=mode==='register'?'new-password':'current-password';
-      o.querySelector('#auth-heading').textContent=mode==='register'?'ساخت حساب جدید':mode==='verify'?'یک قدم تا ورود':'خوش اومدی 👋';
-      f.parentElement.querySelector('.auth-sub').textContent=mode==='register'?'اطلاعاتت را وارد کن تا کد تأیید برایت ارسال شود.':mode==='verify'?'کد شش‌رقمی ارسال‌شده به ایمیلت را وارد کن.':'برای ادامه، وارد حساب خودت شو یا یک حساب تازه بساز.';
-      f.querySelector('.primary').textContent=mode==='register'?'ارسال کد تأیید':mode==='verify'?'تأیید ایمیل و ورود':'ورود';
-      alt.textContent=mode==='login'?'حساب نداری؟ ثبت‌نام کن':mode==='register'?'حساب داری؟ وارد شو':'بازگشت به ورود';
-      status.textContent=mode==='verify'?'کد ارسال‌شده به '+pendingEmail+' را وارد کن.':msg;
+      o.querySelector('#auth-heading').textContent=mode==='register'?'ساخت حساب جدید':'خوش اومدی 👋';
+      f.parentElement.querySelector('.auth-sub').textContent=mode==='register'?'نام کاربری و رمزت را انتخاب کن. ایمیل اختیاری است.':'با نام کاربری و رمز عبورت وارد نجوا شو.';
+      f.querySelector('.primary').textContent=mode==='register'?'ساخت حساب':'ورود';
+      alt.textContent=mode==='login'?'حساب نداری؟ ثبت‌نام کن':'حساب داری؟ وارد شو';
+      status.textContent=msg;
     };
-    alt.onclick=()=>{
-      if(mode==='verify'){mode='login';f.elements.email.readOnly=false}
-      else mode=mode==='login'?'register':'login';
-      msg='';paint();
-    };
-    f.elements.code.addEventListener('input',()=>{f.elements.code.value=f.elements.code.value.replace(/\\D/g,'').slice(0,6)});
+    alt.onclick=()=>{mode=mode==='login'?'register':'login';msg='';paint()};
     f.onsubmit=e=>{
       e.preventDefault();
       const email=f.elements.email.value.trim().toLowerCase(),p=f.elements.p.value;
-      if(!email||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){status.textContent='ایمیل معتبر وارد کن.';f.elements.email.focus();return}
-      if(mode==='register'&&(!f.elements.u.value.trim()||!p||p.length<8)){status.textContent='نام کاربری و رمز عبور حداقل ۸ نویسه‌ای را کامل کن.';return}
-      if(mode==='login'&&(!p||p.length<8)){status.textContent='رمز عبور را کامل وارد کن.';f.elements.p.focus();return}
-      if(mode==='verify'&&!/^\\d{6}$/.test(f.elements.code.value)){status.textContent='کد تأیید باید دقیقاً ۶ رقم باشد.';f.elements.code.focus();return}
-      const m=mode==='register'?{a:'register',email,u:f.elements.u.value.trim(),p,name:f.elements.name.value.trim()}:
-        mode==='verify'?{a:'verify',email:pendingEmail,code:f.elements.code.value}:{a:'login',email,p};
+      const u=f.elements.u.value.trim().toLowerCase();
+      if(mode==='register'&&(!/^[a-z0-9_]{3,20}$/.test(u)||!p||p.length<8)){status.textContent='نام کاربری ۳ تا ۲۰ نویسه و رمز حداقل ۸ نویسه باشد.';return}
+      if(mode==='login'&&(!/^[a-z0-9_]{3,20}$/.test(u)||!p)){status.textContent='نام کاربری و رمز عبور را وارد کن.';f.elements.u.focus();return}
+      if(mode==='register'&&email&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){status.textContent='ایمیل اختیاری واردشده معتبر نیست.';f.elements.email.focus();return}
+      const m=mode==='register'?{a:'register',email,u,p,name:f.elements.name.value.trim()}:{a:'login',u,p};
       if(ws?.readyState===1){status.textContent='در حال بررسی…';raw(m)}else status.textContent='اتصال به سرور برقرار نیست؛ دوباره تلاش کن.';
     };
-    o._setVerify=email=>{pendingEmail=email;f.elements.email.value=email;mode='verify';msg='';paint()};
     o._setMessage=t=>{status.textContent=t};
     paint();
   }else if(msg)o._setMessage?.(msg);
@@ -240,7 +230,6 @@ const on={
     render(true);
     if(joinCode){raw({a:'join',code:joinCode});history.replaceState(null,'',location.pathname)}
   },
-  verifySent(p){q('#auth')?._setVerify?.(p.email);q('#auth')?._setMessage?.(p.t)},
   authfail(p){token=null;refreshToken=null;try{localStorage.removeItem('najva_rt');localStorage.removeItem('aptok')}catch{}showAuth(p.t)},
   chat(p){const k=toKey(p.chat.id);addChat(p.chat);paintAll(k)},
   made(p){

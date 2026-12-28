@@ -623,4 +623,27 @@ function cleanupCall(){
 
 connect();
 header();
+document.head.append(el('style',{},`body.winter #call,body.winter #ring-in{isolation:isolate;overflow:hidden;color:#f3f9ff;background:radial-gradient(ellipse at 50% -8%,#8bdcff55,transparent 48%),radial-gradient(ellipse at 0% 100%,#315fba55,transparent 48%),linear-gradient(155deg,#07152d,#102b50 48%,#071329)}
+body.winter #call::before,body.winter #ring-in::before{content:"";position:absolute;inset:-20% 0;z-index:-1;pointer-events:none;opacity:.65;background-repeat:repeat;background-image:radial-gradient(3px 3px at 22px 35px,#fff 96%,transparent),radial-gradient(2px 2px at 95px 115px,#dff6ff 96%,transparent),radial-gradient(1.5px 1.5px at 165px 65px,#fff 96%,transparent),radial-gradient(2px 2px at 235px 155px,#c9edff 96%,transparent);background-size:280px 220px,330px 260px,250px 210px,360px 290px;animation:najvaCallSnow 16s linear infinite}
+@keyframes najvaCallSnow{from{background-position:0 -260px,0 -180px,0 -300px,0 -220px}to{background-position:35px 950px,-28px 1020px,24px 880px,-18px 1100px}}
+body.winter #call header{position:relative;z-index:1;margin:2px 2px 12px;padding:13px 16px;border:1px solid #dff6ff55;border-radius:20px;background:linear-gradient(145deg,#d9f3ff26,#8fcfff0c);box-shadow:inset 0 1px 0 #fff6,0 12px 28px #0004;backdrop-filter:blur(20px) saturate(1.4)}
+body.winter #call header b{font-size:16px;color:#f5fbff}body.winter #call header small{display:block;margin-top:3px;color:#b9e8ff}
+body.winter #call header .alt{width:42px;height:42px;border-radius:14px;color:#effaff;border:1px solid #e0f7ff66;background:linear-gradient(145deg,#8bdcff55,#25558c88);box-shadow:inset 0 2px 0 #ffffff66,0 5px 0 #102b50,0 9px 18px #0005}
+body.winter #tiles{position:relative;z-index:1;gap:12px;padding:3px 2px 12px;align-content:center}
+body.winter .tile{min-height:150px;border-radius:24px;border:1px solid #d8f3ff88;background:linear-gradient(145deg,#214d78,#0b1c36 72%);box-shadow:inset 0 1px 0 #ffffff66,0 16px 30px -14px #000d,0 0 22px -12px #7dd3fcaa}
+body.winter .tile .face{color:#f4fbff;background:radial-gradient(circle at 50% 35%,#9bdfff55,transparent 38%),linear-gradient(145deg,#315f91,#132c50 70%,#09182e)}
+body.winter .tile .tag{bottom:10px;right:10px;left:10px}
+body.winter .tile .tag span{padding:6px 11px;border:1px solid #dff6ff55;border-radius:12px;color:#f4fbff;background:#06162bd9;backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 #ffffff33}
+body.winter .tile .tag button{padding:6px 10px;border:1px solid #dff6ff66;border-radius:11px;color:#fff;background:linear-gradient(145deg,#65c8f2,#276bb1);box-shadow:inset 0 1px 0 #ffffff88,0 3px 0 #164475,0 6px 12px #0005}
+body.winter #ctl{position:relative;z-index:2;gap:12px;padding:15px 10px max(12px,env(safe-area-inset-bottom,0px));border:1px solid #dff6ff55;border-radius:26px;background:linear-gradient(145deg,#d9f3ff25,#0a1b35d9);box-shadow:inset 0 1px 0 #ffffff55,0 18px 36px -18px #000e;backdrop-filter:blur(22px) saturate(1.45)}
+body.winter #ctl button{width:58px;height:58px;flex:none;border-radius:19px;color:#f4fbff;font-size:22px;border:1px solid #e3f7ff88;background:linear-gradient(145deg,#6ebce5,#28639b 58%,#17436f);box-shadow:inset 0 2px 0 #ffffffa6,inset 0 -3px 0 #153c66,0 5px 0 #0b2747,0 11px 18px -8px #000d,0 0 16px -10px #9ee5ff;text-shadow:0 1px 2px #123;transition:transform .14s,filter .14s,box-shadow .14s;-webkit-tap-highlight-color:transparent}
+body.winter #ctl button:active{transform:translateY(4px) scale(.96);filter:brightness(1.15);box-shadow:inset 0 2px 5px #08254488,0 1px 0 #0b2747,0 4px 8px #0008}
+body.winter #ctl button.off{color:#12314c;border-color:#fff;background:linear-gradient(145deg,#fff,#bfe9ff 65%,#8dc9ec);box-shadow:inset 0 2px 0 #fff,0 5px 0 #5e9ec6,0 10px 18px -8px #000a}
+body.winter #ctl button.end,body.winter #ring-in .red{color:#fff!important;border:1px solid #ffc5c5!important;background:linear-gradient(145deg,#ff8585,#e04458 65%,#a91f42)!important;box-shadow:inset 0 2px 0 #ffffff88,0 5px 0 #811b38,0 11px 20px -8px #000b!important}
+body.winter #ring-in{align-content:center;text-align:center}body.winter #ring-in .row2{gap:26px;margin-top:28px}
+body.winter #ring-in .row2 button{width:70px;height:70px;border:1px solid #ffffff99;box-shadow:inset 0 2px 0 #ffffff99,0 6px 0 #0a2747,0 12px 22px #0008}
+body.winter #ring-in .green{color:#fff!important;background:linear-gradient(145deg,#71e6b2,#15966e)!important;box-shadow:inset 0 2px 0 #ffffff99,0 6px 0 #08634d,0 12px 22px #0008!important}
+body.winter #pill{border:1px solid #dff6ff99;background:linear-gradient(145deg,#6ecdf4,#2469aa);box-shadow:inset 0 1px 0 #ffffff99,0 5px 0 #143d68,0 10px 20px #0008}
+@media(max-width:520px){body.winter #call{padding:9px 8px calc(10px + env(safe-area-inset-bottom,0px))}body.winter #ctl{gap:9px;padding:12px 7px}body.winter #ctl button{width:52px;height:52px;border-radius:17px}body.winter .tile{min-height:125px;border-radius:20px}}
+@media(prefers-reduced-motion:reduce){body.winter #call::before,body.winter #ring-in::before{animation:none}body.winter #ctl button{transition:none}}`));
 })();

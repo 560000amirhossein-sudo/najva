@@ -45,7 +45,44 @@ body.readonly main>#msgs{padding-bottom:20px}
 #ask .alt{background:none;font-weight:400;color:#cfe3ff}
 #auth p{min-height:1.7em}
 @media(max-width:380px){#auth .auth-shell{padding:25px 18px 20px;border-radius:25px}#auth .auth-logo{width:58px;height:58px}}
-@media(prefers-reduced-motion:reduce){#auth .auth-shell{animation:none}}
+
+/* Najva snowy signup panel */
+#auth{
+ background:
+ radial-gradient(2px 2px at 12% 18%,#fff 98%,transparent),
+ radial-gradient(2px 2px at 78% 12%,#fff 98%,transparent),
+ radial-gradient(1.5px 1.5px at 34% 72%,#fff 98%,transparent),
+ radial-gradient(2px 2px at 88% 82%,#fff 98%,transparent),
+ radial-gradient(1.5px 1.5px at 58% 42%,#fff 98%,transparent),
+ linear-gradient(145deg,#dff5ff 0%,#a9d8f2 42%,#eaf8ff 100%);
+ background-size:190px 190px,230px 230px,170px 170px,210px 210px,160px 160px,cover;
+}
+#auth::before,#auth::after{filter:none;opacity:.7;background:radial-gradient(circle,#ffffffaa 0 2px,transparent 3px);background-size:27px 27px;animation:snowDrift 13s linear infinite}
+#auth::before{width:100%;height:130%;top:-15%;right:0}
+#auth::after{width:100%;height:130%;bottom:-15%;left:0;background-size:39px 39px;animation-duration:19s;animation-direction:reverse}
+@keyframes snowDrift{from{transform:translate3d(0,-25px,0)}to{transform:translate3d(18px,35px,0)}}
+#auth .auth-shell{
+ border:1px solid #ffffffd9;
+ border-radius:32px;
+ background:linear-gradient(145deg,#ffffffed,#eaf7ffed 58%,#dcefffed);
+ box-shadow:0 28px 80px #3678a044,inset 0 2px 0 #fff;
+ color:#18324b;
+ backdrop-filter:blur(22px);
+}
+#auth .auth-logo{color:#fff;background:linear-gradient(145deg,#d9f4ff,#70bce8 55%,#397fc1);box-shadow:0 12px 30px #4c9bd766,inset 0 2px 0 #fff;transform:rotate(-5deg)}
+#auth .auth-brand h2{background:linear-gradient(90deg,#17466c,#398cc1,#7bbce8);color:transparent;background-clip:text;-webkit-background-clip:text}
+#auth .auth-brand small,#auth .auth-sub{color:#55748d}
+#auth .auth-title{color:#183b59}
+#auth .field label{color:#365d79}
+#auth input{background:#f8fcff;border:1px solid #a9cce2;color:#173b57;box-shadow:inset 0 1px 3px #8bb9d522}
+#auth input::placeholder{color:#89a6ba}
+#auth input:focus{border-color:#5aa9dc;background:#fff;box-shadow:0 0 0 3px #72bce744}
+#auth .primary{background:linear-gradient(100deg,#8ed5f4,#4d9fd2 55%,#367bb8);color:#fff;box-shadow:0 10px 24px #4a9bd455}
+#auth .alt{color:#2877a8}
+#auth .alt:hover{color:#17466c}
+#auth .status{color:#b43e5b}
+#auth .auth-foot{border-top:1px solid #b8d5e8;color:#6b879c}
+@media(prefers-reduced-motion:reduce){#auth::before,#auth::after{animation:none}}
 #call{z-index:35;place-content:stretch;justify-items:stretch;grid-template-rows:auto minmax(0,1fr) auto;padding:12px 10px calc(14px + env(safe-area-inset-bottom,0px))}
 #call header{justify-content:space-between;padding:4px 8px}
 #call header b{display:block}#call header small{color:#cfe3ff}

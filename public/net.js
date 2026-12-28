@@ -170,7 +170,7 @@ document.head.append(el('style',{},`
 `));
 
 /* ---------- اتصال ---------- */
-let ws,me=null,token=null,refreshToken=ls.get('najva_rt'),ready=false,retry=1000,savedId=null,ice=[];
+let ws,me=null,token=null,refreshToken=ls.get('najva_rt'),ready=false,retry=1000,savedId=null,ice=[],registering=false;
 const srv=new Map();      // کلید محلی -> اطلاعات گفتگو از سرور
 const shadow=new Map();   // کلید محلی -> Map(id -> وضعیتی که سرور می‌داند)
 const made=new Set(),outbox=[],typing=new Map(),joinCode=new URLSearchParams(location.search).get('join');
@@ -235,7 +235,7 @@ function showAuth(msg=''){
       if(mode==='login'&&(!/^[a-z0-9_]{3,20}$/.test(u)||!p)){status.textContent='نام کاربری و رمز عبور را وارد کن.';f.elements.u.focus();return}
       if(mode==='register'&&email&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){status.textContent='ایمیل اختیاری واردشده معتبر نیست.';f.elements.email.focus();return}
       const m=mode==='register'?{a:'register',email,u,p,name:f.elements.name.value.trim()}:{a:'login',u,p};
-      if(ws?.readyState===1){status.textContent='در حال بررسی…';raw(m)}else status.textContent='اتصال به سرور برقرار نیست؛ دوباره تلاش کن.';
+      if(ws?.readyState===1){registering=mode==='register';status.textContent='در حال بررسی…';raw(m)}else status.textContent='اتصال به سرور برقرار نیست؛ دوباره تلاش کن.';
     };
     o._setMessage=t=>{status.textContent=t};
     paint();
@@ -328,6 +328,7 @@ const atBottom=()=>{const b=q('#msgs');return b.scrollHeight-b.scrollTop-b.clien
 const paintAll=k=>{if(k===cur&&app.classList.contains('open'))render(atBottom());else{list();if(k===cur)render()}};
 const on={
   ready(p){
+    const justRegistered=registering;registering=false;
     me=p.me;token=p.token||null;refreshToken=p.refresh_token||refreshToken;if(refreshToken)ls.set('najva_rt',refreshToken);q('#auth')?.remove();
     savedId=p.chats.find(c=>c.type==='s').id;
     pr.me=me.name;pr.uname=me.u;keep();
@@ -337,6 +338,7 @@ const on={
     p.chats.forEach(addChat);
     ready=true;outbox.splice(0).forEach(raw);
     render(true);
+    if(justRegistered)note('ثبت نام با موفقیت انجام شد');
     if(joinCode){raw({a:'join',code:joinCode});history.replaceState(null,'',location.pathname)}
   },
   authfail(p){token=null;refreshToken=null;try{localStorage.removeItem('najva_rt');localStorage.removeItem('aptok')}catch{}showAuth(p.t)},

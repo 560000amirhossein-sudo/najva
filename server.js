@@ -228,14 +228,14 @@ async function sbUser(accessToken) {
 }
 async function activateSession(ws, session) {
   const access=session.access_token, su=session.user || await sbUser(access);
-  if(!su || !(su.email_confirmed_at || su.confirmed_at)) return send(ws,{e:'authfail',t:'ابتدا ایمیلت را با کد تأیید کن.'});
+  if(!su || !su.id) return send(ws,{e:'authfail',t:'نشست کاربری معتبر نیست.'});
   const meta=su.user_metadata||{}, u=String(meta.username||'').toLowerCase();
   if(!/^[a-z0-9_]{3,20}$/.test(u)) return send(ws,{e:'authfail',t:'نام کاربری حساب معتبر نیست. دوباره ثبت‌نام کن.'});
   let user=Object.values(db.users).find(x=>x.id==='u'+su.id);
   const clash=Object.values(db.users).find(x=>x.u===u&&x.id!=='u'+su.id);
   if(clash)return send(ws,{e:'authfail',t:'این نام کاربری قبلاً انتخاب شده است.'});
-  if(!user){user={id:'u'+su.id,u,name:clean(meta.display_name,30)||u,email:su.email,photo:'',tokens:[],seen:Date.now()};db.users[user.id]=user;newChat('s',[user.id],'پیام‌های ذخیره‌شده',user.id)}
-  else{user.u=u;user.name=clean(meta.display_name,30)||user.name||u;user.email=su.email}
+  if(!user){user={id:'u'+su.id,u,name:clean(meta.display_name,30)||u,email:meta.contact_email||'',photo:'',tokens:[],seen:Date.now()};db.users[user.id]=user;newChat('s',[user.id],'پیام‌های ذخیره‌شده',user.id)}
+  else{user.u=u;user.name=clean(meta.display_name,30)||user.name||u;user.email=meta.contact_email||''}
   touch();if(ws.uid||ws.readyState!==1)return;
   ws.uid=user.id;ws.accessToken=access;
   if(!socks.has(user.id))socks.set(user.id,new Set());socks.get(user.id).add(ws);
@@ -247,23 +247,21 @@ async function auth(ws,q){
   if(limited('auth:'+ws.ip,25,6e5))return send(ws,{e:'authfail',t:'تلاش زیاد بود؛ کمی بعد دوباره امتحان کن.'});
   try{
     if(q.a==='register'){
-      const email=String(q.email||'').trim().toLowerCase(),u=String(q.u||'').trim().toLowerCase(),p=String(q.p||''),name=clean(q.name,30)||u;
-      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return send(ws,{e:'authfail',t:'ایمیل معتبر وارد کن.'});
+      const u=String(q.u||'').trim().toLowerCase(),p=String(q.p||''),name=clean(q.name,30)||u;
+      const contactEmail=String(q.email||'').trim().toLowerCase();
       if(!/^[a-z0-9_]{3,20}$/.test(u))return send(ws,{e:'authfail',t:'نام کاربری باید ۳ تا ۲۰ حرف انگلیسی، عدد یا _ باشد.'});
+      if(contactEmail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail))return send(ws,{e:'authfail',t:'ایمیل اختیاری واردشده معتبر نیست.'});
       if(p.length<8||p.length>100)return send(ws,{e:'authfail',t:'رمز باید حداقل ۸ نویسه داشته باشد.'});
       if(Object.values(db.users).some(x=>x.u===u))return send(ws,{e:'authfail',t:'این نام کاربری قبلاً گرفته شده است.'});
-      const data=await sbRequest('/auth/v1/signup',{email,password:p,data:{username:u,display_name:name}});
+      const email=u+'@accounts.najva.invalid';
+      const data=await sbRequest('/auth/v1/signup',{email,password:p,data:{username:u,display_name:name,contact_email:contactEmail}});
       if(data.session)return activateSession(ws,data.session);
-      return send(ws,{e:'verifySent',email,t:'کد تأیید برای ایمیلت ارسال شد.'});
-    }
-    if(q.a==='verify'){
-      const email=String(q.email||'').trim().toLowerCase(),code=String(q.code||'').trim();
-      if(!email||!/^\\d{6}$/.test(code))return send(ws,{e:'authfail',t:'ایمیل و کد ۶ رقمی را درست وارد کن.'});
-      return activateSession(ws,await sbRequest('/auth/v1/verify',{type:'signup',email,token:code}));
+      return send(ws,{e:'authfail',t:'ثبت‌نام انجام نشد. مدیر نجوا باید تأیید ایمیل Supabase را خاموش کند.'});
     }
     if(q.a==='login'){
-      const email=String(q.email||'').trim().toLowerCase(),p=String(q.p||'');
-      if(!email||!p)return send(ws,{e:'authfail',t:'ایمیل و رمز عبور را وارد کن.'});
+      const identifier=String(q.u||q.email||'').trim().toLowerCase(),p=String(q.p||'');
+      if(!identifier||!p)return send(ws,{e:'authfail',t:'نام کاربری و رمز عبور را وارد کن.'});
+      const email=identifier.includes('@')?identifier:identifier+'@accounts.najva.invalid';
       return activateSession(ws,await sbRequest('/auth/v1/token?grant_type=password',{email,password:p}));
     }
     if(q.a==='auth'){
@@ -274,7 +272,7 @@ async function auth(ws,q){
     if(q.a==='logout'){ws.close();return}
   }catch(e){
     const m=String(e.message||'');
-    if(/email_not_confirmed|Email not confirmed/i.test(m))return send(ws,{e:'authfail',t:'ایمیلت هنوز تأیید نشده است. کد ایمیل را وارد کن.'});
+    if(/email_not_confirmed|Email not confirmed/i.test(m))return send(ws,{e:'authfail',t:'تأیید ایمیل در تنظیمات Supabase باید خاموش باشد.'});
     if(/invalid login credentials/i.test(m))return send(ws,{e:'authfail',t:'ایمیل یا رمز عبور اشتباه است.'});
     if(/already registered|user already registered/i.test(m))return send(ws,{e:'authfail',t:'این ایمیل قبلاً ثبت شده است.'});
     if(/rate limit|too many requests|over_email_send_rate_limit/i.test(m))return send(ws,{e:'authfail',t:'محدودیت ارسال ایمیل فعال شده؛ کمی بعد دوباره امتحان کن.'});
@@ -307,7 +305,7 @@ const server=http.createServer(async (req,res)=>{
     const access=String(req.headers.authorization||'').replace(/^Bearer /,'');
     let authUser;try{authUser=await sbUser(access)}catch{return fail(401)}
     const user=authUser&&Object.values(db.users).find(x=>x.id==='u'+authUser.id);
-    if(!user || !(authUser.email_confirmed_at||authUser.confirmed_at))return fail(401);
+    if(!user)return fail(401);
     const used=Object.values(db.files).reduce((n,x)=>n+(x.uid===user.id?x.size:0),0);
     if(+req.headers['content-length']>MAX_FILE||used>=QUOTA||limited('up:'+user.id,60,6e4))return fail(413);
     const ext=(url.searchParams.get('ext')||'bin').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8)||'bin';

@@ -13,12 +13,39 @@ body.readonly main>#msgs{padding-bottom:20px}
 #top>#save{display:none}
 #top>button[hidden]{display:none}
 #live{justify-content:space-between;align-items:center;cursor:pointer}
-#auth,#ask,#ring-in,#call{position:fixed;inset:0;z-index:40;display:grid;place-content:center;justify-items:center;gap:10px;padding:16px;background:linear-gradient(#0b1f42f7,#14335ef7)}
-#auth form,#ask form{display:grid;gap:10px;width:min(320px,88vw)}
-#auth input,#ask input{padding:11px 14px;border-radius:14px;background:#ffffff1a;border:1px solid #e0f2fe55;outline:0;width:100%}
-#auth button,#ask button,.big-btn{padding:11px 18px;border-radius:14px;background:#2563eb;color:#fff;font-weight:700}
-#auth .alt,#ask .alt{background:none;font-weight:400;color:#cfe3ff}
-#auth p{color:#ffb4b4;min-height:1.7em;text-align:center;font-size:13px}
+#auth{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;overflow:auto;padding:24px 18px calc(24px + env(safe-area-inset-bottom,0px));background:radial-gradient(ellipse at 50% 12%,#7136b955,transparent 42%),radial-gradient(ellipse at 8% 88%,#0e749055,transparent 38%),linear-gradient(145deg,#090512f7,#160d2bf5 55%,#080d1cf7);backdrop-filter:blur(18px)}
+#auth::before,#auth::after{content:"";position:fixed;width:210px;height:210px;border-radius:50%;filter:blur(65px);opacity:.22;pointer-events:none}
+#auth::before{background:#c026d3;top:5%;right:-100px}#auth::after{background:#2563eb;bottom:3%;left:-100px}
+#auth .auth-shell{position:relative;z-index:1;width:min(430px,100%);padding:30px 25px 24px;border:1px solid #ffffff25;border-radius:30px;background:linear-gradient(145deg,#24163beF,#100b20f2);box-shadow:0 28px 90px #0009,inset 0 1px #ffffff20;animation:authIn .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes authIn{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+#auth .auth-brand{display:grid;justify-items:center;gap:9px;margin-bottom:24px;text-align:center}
+#auth .auth-logo{width:66px;height:66px;display:grid;place-items:center;border-radius:22px;font-size:34px;font-weight:900;color:#fff;background:linear-gradient(140deg,#e879f9,#8b5cf6 58%,#2563eb);box-shadow:0 12px 32px #8b5cf677,inset 0 2px 0 #ffffff75;transform:rotate(-7deg)}
+#auth .auth-brand h2{font-size:28px;line-height:1.4;font-weight:900;letter-spacing:-1px;background:linear-gradient(90deg,#fff,#f0abfc,#a5f3fc);color:transparent;background-clip:text;-webkit-background-clip:text}
+#auth .auth-brand small{font-size:12px;color:#b7a8d5;letter-spacing:.2px}
+#auth .auth-title{font-size:19px;font-weight:800;text-align:center;margin-bottom:4px}
+#auth .auth-sub{font-size:12px;color:#aa9cbe;text-align:center;margin-bottom:19px}
+#auth form{display:grid;gap:11px;width:100%}
+#auth .field{display:grid;gap:6px}
+#auth .field label{font-size:12px;color:#c8bbdc;padding:0 4px}
+#auth input{display:block;width:100%;min-height:50px;padding:12px 15px;border-radius:15px;background:#0b0816;border:1px solid #ffffff1c;color:#fff;outline:none;transition:border-color .2s,box-shadow .2s,background .2s}
+#auth input::placeholder{color:#817493}
+#auth input:focus{border-color:#c084fc;background:#120c20;box-shadow:0 0 0 3px #a855f733}
+#auth input[readonly]{opacity:.75}
+#auth input[name="code"]{font-size:23px;letter-spacing:9px;text-align:center;font-weight:900}
+#auth .primary{width:100%;min-height:51px;margin-top:5px;border-radius:15px;background:linear-gradient(100deg,#a855f7,#7c3aed 55%,#4f46e5);color:#fff;font-weight:900;box-shadow:0 10px 24px #7c3aed44;transition:transform .18s,filter .18s}
+#auth .primary:active{transform:scale(.98);filter:brightness(1.12)}
+#auth .alt{width:100%;padding:9px;background:transparent;color:#d8b4fe;font-size:13px;font-weight:700}
+#auth .alt:hover{color:#fff}
+#auth .status{min-height:25px;margin-top:12px;color:#fda4af;font-size:12px;text-align:center;line-height:1.8}
+#auth .auth-foot{margin-top:14px;padding-top:13px;border-top:1px solid #ffffff13;text-align:center;color:#8f83a6;font-size:10px}
+#ask,#ring-in,#call{position:fixed;inset:0;z-index:40;display:grid;place-content:center;justify-items:center;gap:10px;padding:16px;background:linear-gradient(#0b1f42f7,#14335ef7)}
+#ask form{display:grid;gap:10px;width:min(320px,88vw)}
+#ask input{padding:11px 14px;border-radius:14px;background:#ffffff1a;border:1px solid #e0f2fe55;outline:0;width:100%}
+#ask button,.big-btn{padding:11px 18px;border-radius:14px;background:#2563eb;color:#fff;font-weight:700}
+#ask .alt{background:none;font-weight:400;color:#cfe3ff}
+#auth p{min-height:1.7em}
+@media(max-width:380px){#auth .auth-shell{padding:25px 18px 20px;border-radius:25px}#auth .auth-logo{width:58px;height:58px}}
+@media(prefers-reduced-motion:reduce){#auth .auth-shell{animation:none}}
 #call{z-index:35;place-content:stretch;justify-items:stretch;grid-template-rows:auto minmax(0,1fr) auto;padding:12px 10px calc(14px + env(safe-area-inset-bottom,0px))}
 #call header{justify-content:space-between;padding:4px 8px}
 #call header b{display:block}#call header small{color:#cfe3ff}
@@ -62,23 +89,33 @@ function connect(first){
 function showAuth(msg=''){
   let o=q('#auth');
   if(!o){
-    o=el('div',{id:'auth'},`<h2>نجوا</h2><p class="sub">برای ورود یا ساخت حساب، ایمیلت را وارد کن.</p>
-<form>
-<input name="email" type="email" placeholder="آدرس ایمیل" autocomplete="email" dir="ltr" required>
-<input name="u" placeholder="نام کاربری انگلیسی" autocomplete="username" dir="ltr" maxlength="20" hidden>
-<input name="name" placeholder="نام نمایشی" maxlength="30" hidden>
-<input name="p" type="password" placeholder="رمز عبور (حداقل ۸ نویسه)" autocomplete="current-password" dir="ltr" required>
-<input name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="کد ۶ رقمی ایمیل" maxlength="6" dir="ltr" hidden>
-<button class="primary">ورود</button>
+    o=el('div',{id:'auth'},`<section class="auth-shell" aria-labelledby="auth-heading">
+<div class="auth-brand"><div class="auth-logo" aria-hidden="true">ن</div><h2>نجوا</h2><small>پیام‌هایت، نزدیک‌تر از همیشه</small></div>
+<div class="auth-title" id="auth-heading">خوش اومدی 👋</div>
+<div class="auth-sub">برای ادامه، وارد حساب خودت شو یا یک حساب تازه بساز.</div>
+<form novalidate>
+<div class="field"><label for="najva-email">ایمیل</label><input id="najva-email" name="email" type="email" placeholder="name@example.com" autocomplete="email" inputmode="email" dir="ltr" required></div>
+<div class="field" data-field="username" hidden><label for="najva-user">نام کاربری</label><input id="najva-user" name="u" placeholder="username" autocomplete="username" dir="ltr" maxlength="20"></div>
+<div class="field" data-field="displayname" hidden><label for="najva-name">نام نمایشی</label><input id="najva-name" name="name" placeholder="نامی که دیگران می‌بینند" maxlength="30"></div>
+<div class="field" data-field="password"><label for="najva-password">رمز عبور</label><input id="najva-password" name="p" type="password" placeholder="حداقل ۸ نویسه" autocomplete="current-password" dir="ltr" minlength="8" required></div>
+<div class="field" data-field="code" hidden><label for="najva-code">کد تأیید ایمیل</label><input id="najva-code" name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="ــــــ" maxlength="6" pattern="[0-9]{6}" dir="ltr"></div>
+<button class="primary" type="submit">ورود</button>
 <button type="button" class="alt">حساب نداری؟ ثبت‌نام کن</button>
-</form><p class="status" aria-live="polite"></p>`);
+</form><p class="status" aria-live="polite" role="status"></p>
+<div class="auth-foot">ورود امن با تأیید ایمیل</div></section>`);
     document.body.append(o);
     const f=o.querySelector('form'),status=o.querySelector('.status'),alt=o.querySelector('.alt');
     let mode='login',pendingEmail='';
     const paint=()=>{
-      f.elements.u.hidden=mode!=='register';f.elements.name.hidden=mode!=='register';
-      f.elements.code.hidden=mode!=='verify';f.elements.p.hidden=mode==='verify';
-      f.elements.email.readOnly=mode==='verify';f.elements.p.required=mode!=='verify';f.elements.u.required=mode==='register';f.elements.code.required=mode==='verify';
+      f.querySelector('[data-field="username"]').hidden=mode!=='register';
+      f.querySelector('[data-field="displayname"]').hidden=mode!=='register';
+      f.querySelector('[data-field="code"]').hidden=mode!=='verify';
+      f.querySelector('[data-field="password"]').hidden=mode==='verify';
+      f.elements.email.readOnly=mode==='verify';
+      f.elements.p.required=mode!=='verify';f.elements.u.required=mode==='register';f.elements.code.required=mode==='verify';
+      f.elements.p.autocomplete=mode==='register'?'new-password':'current-password';
+      f.querySelector('#auth-heading').textContent=mode==='register'?'ساخت حساب جدید':mode==='verify'?'یک قدم تا ورود':'خوش اومدی 👋';
+      f.parentElement.querySelector('.auth-sub').textContent=mode==='register'?'اطلاعاتت را وارد کن تا کد تأیید برایت ارسال شود.':mode==='verify'?'کد شش‌رقمی ارسال‌شده به ایمیلت را وارد کن.':'برای ادامه، وارد حساب خودت شو یا یک حساب تازه بساز.';
       f.querySelector('.primary').textContent=mode==='register'?'ارسال کد تأیید':mode==='verify'?'تأیید ایمیل و ورود':'ورود';
       alt.textContent=mode==='login'?'حساب نداری؟ ثبت‌نام کن':mode==='register'?'حساب داری؟ وارد شو':'بازگشت به ورود';
       status.textContent=mode==='verify'?'کد ارسال‌شده به '+pendingEmail+' را وارد کن.':msg;
@@ -88,12 +125,17 @@ function showAuth(msg=''){
       else mode=mode==='login'?'register':'login';
       msg='';paint();
     };
+    f.elements.code.addEventListener('input',()=>{f.elements.code.value=f.elements.code.value.replace(/\\D/g,'').slice(0,6)});
     f.onsubmit=e=>{
-      e.preventDefault();status.textContent='در حال بررسی…';
+      e.preventDefault();
       const email=f.elements.email.value.trim().toLowerCase(),p=f.elements.p.value;
-      const m=mode==='register'?{a:'register',email,u:f.elements.u.value,p,name:f.elements.name.value}:
+      if(!email||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){status.textContent='ایمیل معتبر وارد کن.';f.elements.email.focus();return}
+      if(mode==='register'&&(!f.elements.u.value.trim()||!p||p.length<8)){status.textContent='نام کاربری و رمز عبور حداقل ۸ نویسه‌ای را کامل کن.';return}
+      if(mode==='login'&&(!p||p.length<8)){status.textContent='رمز عبور را کامل وارد کن.';f.elements.p.focus();return}
+      if(mode==='verify'&&!/^\\d{6}$/.test(f.elements.code.value)){status.textContent='کد تأیید باید دقیقاً ۶ رقم باشد.';f.elements.code.focus();return}
+      const m=mode==='register'?{a:'register',email,u:f.elements.u.value.trim(),p,name:f.elements.name.value.trim()}:
         mode==='verify'?{a:'verify',email:pendingEmail,code:f.elements.code.value}:{a:'login',email,p};
-      if(ws?.readyState===1)raw(m);else status.textContent='اتصال به سرور برقرار نیست؛ دوباره تلاش کن.';
+      if(ws?.readyState===1){status.textContent='در حال بررسی…';raw(m)}else status.textContent='اتصال به سرور برقرار نیست؛ دوباره تلاش کن.';
     };
     o._setVerify=email=>{pendingEmail=email;f.elements.email.value=email;mode='verify';msg='';paint()};
     o._setMessage=t=>{status.textContent=t};

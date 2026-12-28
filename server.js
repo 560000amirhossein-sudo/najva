@@ -303,10 +303,10 @@ const server=http.createServer(async (req,res)=>{
     res.writeHead(200,{...h,'Content-Length':size});return fs.createReadStream(file).pipe(res);
   }
   if(req.method==='POST'&&url.pathname==='/upload'){
+    const fail=(code)=>{res.writeHead(code,{Connection:'close'});res.end()};
     const access=String(req.headers.authorization||'').replace(/^Bearer /,'');
     let authUser;try{authUser=await sbUser(access)}catch{return fail(401)}
     const user=authUser&&Object.values(db.users).find(x=>x.id==='u'+authUser.id);
-    const fail=(code)=>{res.writeHead(code,{Connection:'close'});res.end()};
     if(!user || !(authUser.email_confirmed_at||authUser.confirmed_at))return fail(401);
     const used=Object.values(db.files).reduce((n,x)=>n+(x.uid===user.id?x.size:0),0);
     if(+req.headers['content-length']>MAX_FILE||used>=QUOTA||limited('up:'+user.id,60,6e4))return fail(413);

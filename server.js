@@ -254,9 +254,24 @@ async function auth(ws,q){
       if(p.length<8||p.length>100)return send(ws,{e:'authfail',t:'رمز باید حداقل ۸ نویسه داشته باشد.'});
       if(Object.values(db.users).some(x=>x.u===u))return send(ws,{e:'authfail',t:'این نام کاربری قبلاً گرفته شده است.'});
       const email=u+'@accounts.najva.invalid';
-      const data=await sbRequest('/auth/v1/signup',{email,password:p,data:{username:u,display_name:name,contact_email:contactEmail}});
+      let data;
+      try {
+        data=await sbRequest('/auth/v1/signup',{email,password:p,data:{username:u,display_name:name,contact_email:contactEmail}});
+      } catch(signupError) {
+        const reason=String(signupError.message||'');
+        if(!/already registered|user already registered|email_exists|user_already_exists/i.test(reason)) throw signupError;
+        // حسابی با همین نام کاربری از تلاش قبلی وجود دارد؛ به‌جای خطای ایمیل تکراری، ورود را امتحان کن.
+        try {
+          data=await sbRequest('/auth/v1/token?grant_type=password',{email,password:p});
+        } catch(loginError) {
+          if(/invalid login credentials/i.test(String(loginError.message||''))) {
+            throw new Error('این نام کاربری قبلاً ثبت شده است. با رمز قبلی وارد شو یا نام کاربری دیگری انتخاب کن.');
+          }
+          throw loginError;
+        }
+      }
       if(data.session)return activateSession(ws,data.session);
-      return send(ws,{e:'authfail',t:'ثبت‌نام انجام نشد. مدیر نجوا باید تأیید ایمیل Supabase را خاموش کند.'});
+      return send(ws,{e:'authfail',t:'حساب ایجاد شد، اما نشست ورود ساخته نشد. تنظیم Confirm email در Supabase باید خاموش باشد.'});
     }
     if(q.a==='login'){
       const identifier=String(q.u||q.email||'').trim().toLowerCase(),p=String(q.p||'');

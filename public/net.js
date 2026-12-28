@@ -42,7 +42,7 @@ body.readonly main>#msgs{padding-bottom:20px}
 `));
 
 /* ---------- اتصال ---------- */
-let ws,me=null,token=ls.get('aptok'),ready=false,retry=1000,savedId=null,ice=[];
+let ws,me=null,token=null,refreshToken=ls.get('najva_rt'),ready=false,retry=1000,savedId=null,ice=[];
 const srv=new Map();      // کلید محلی -> اطلاعات گفتگو از سرور
 const shadow=new Map();   // کلید محلی -> Map(id -> وضعیتی که سرور می‌داند)
 const made=new Set(),outbox=[],typing=new Map(),joinCode=new URLSearchParams(location.search).get('join');
@@ -53,27 +53,53 @@ const op=(a,k,extra={})=>tx({a,c:toId(k),...extra});
 
 function connect(first){
   ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
-  ws.onopen=()=>{retry=1000;if(first)raw(first);else if(token)raw({a:'auth',token});else showAuth()};
+  ws.onopen=()=>{retry=1000;if(first)raw(first);else if(refreshToken)raw({a:'auth',refresh_token:refreshToken});else showAuth()};
   ws.onmessage=e=>on[JSON.parse(e.data).e]?.(JSON.parse(e.data));
   ws.onclose=()=>{const was=ready;ready=false;cleanupCall();q('#ring-in')?.remove();if(was)note('اتصال قطع شد؛ در حال تلاش دوباره…');setTimeout(()=>connect(),retry);retry=Math.min(retry*2,15000)};
 }
 
-/* ---------- ورود ---------- */
+/* ---------- ورود و تأیید ایمیل ---------- */
 function showAuth(msg=''){
   let o=q('#auth');
-  if(!o){o=el('div',{id:'auth'},`<h2>آریا پیوند ❄️</h2><form>
-<input name="u" placeholder="نام کاربری (انگلیسی)" autocomplete="username" dir="ltr" required>
-<input name="p" type="password" placeholder="رمز (حداقل ۸ نویسه)" autocomplete="current-password" dir="ltr" required>
+  if(!o){
+    o=el('div',{id:'auth'},`<h2>نجوا</h2><p class="sub">برای ورود یا ساخت حساب، ایمیلت را وارد کن.</p>
+<form>
+<input name="email" type="email" placeholder="آدرس ایمیل" autocomplete="email" dir="ltr" required>
+<input name="u" placeholder="نام کاربری انگلیسی" autocomplete="username" dir="ltr" maxlength="20" hidden>
 <input name="name" placeholder="نام نمایشی" maxlength="30" hidden>
-<input name="code" placeholder="کد ثبت‌نام (اگر دارید)" hidden>
-<button>ورود</button><button type="button" class="alt">حساب نداری؟ ثبت‌نام کن</button></form><p></p>`);
+<input name="p" type="password" placeholder="رمز عبور (حداقل ۸ نویسه)" autocomplete="current-password" dir="ltr" required>
+<input name="code" inputmode="numeric" autocomplete="one-time-code" placeholder="کد ۶ رقمی ایمیل" maxlength="6" dir="ltr" hidden>
+<button class="primary">ورود</button>
+<button type="button" class="alt">حساب نداری؟ ثبت‌نام کن</button>
+</form><p class="status" aria-live="polite"></p>`);
     document.body.append(o);
-    const f=o.querySelector('form');let reg=false;
-    o.querySelector('.alt').onclick=()=>{reg=!reg;f.elements.name.hidden=f.elements.code.hidden=!reg;f.querySelector('button').textContent=reg?'ساخت حساب':'ورود';o.querySelector('.alt').textContent=reg?'حساب داری؟ وارد شو':'حساب نداری؟ ثبت‌نام کن'};
-    f.onsubmit=e=>{e.preventDefault();o.querySelector('p').textContent='';const m={a:reg?'register':'login',u:f.elements.u.value,p:f.elements.p.value,name:f.elements.name.value,code:f.elements.code.value};
-      if(ws.readyState===1)raw(m);else o.querySelector('p').textContent='به سرور وصل نیست؛ چند لحظه دیگر'};
-  }
-  o.querySelector('p').textContent=msg;
+    const f=o.querySelector('form'),status=o.querySelector('.status'),alt=o.querySelector('.alt');
+    let mode='login',pendingEmail='';
+    const paint=()=>{
+      f.elements.u.hidden=mode!=='register';f.elements.name.hidden=mode!=='register';
+      f.elements.code.hidden=mode!=='verify';f.elements.p.hidden=mode==='verify';
+      f.elements.email.readOnly=mode==='verify';
+      f.querySelector('.primary').textContent=mode==='register'?'ارسال کد تأیید':mode==='verify'?'تأیید ایمیل و ورود':'ورود';
+      alt.textContent=mode==='login'?'حساب نداری؟ ثبت‌نام کن':mode==='register'?'حساب داری؟ وارد شو':'بازگشت به ورود';
+      status.textContent=mode==='verify'?'کد ارسال‌شده به '+pendingEmail+' را وارد کن.':msg;
+    };
+    alt.onclick=()=>{
+      if(mode==='verify'){mode='login';f.elements.email.readOnly=false}
+      else mode=mode==='login'?'register':'login';
+      msg='';paint();
+    };
+    f.onsubmit=e=>{
+      e.preventDefault();status.textContent='در حال بررسی…';
+      const email=f.elements.email.value.trim().toLowerCase(),p=f.elements.p.value;
+      const m=mode==='register'?{a:'register',email,u:f.elements.u.value,p,name:f.elements.name.value}:
+        mode==='verify'?{a:'verify',email:pendingEmail,code:f.elements.code.value}:{a:'login',email,p};
+      if(ws?.readyState===1)raw(m);else status.textContent='اتصال به سرور برقرار نیست؛ دوباره تلاش کن.';
+    };
+    o._setVerify=email=>{pendingEmail=email;f.elements.email.value=email;mode='verify';msg='';paint()};
+    o._setMessage=t=>{status.textContent=t};
+    paint();
+  }else if(msg)o._setMessage?.(msg);
+  o.hidden=false;
 }
 function ask(title,hint){return new Promise(done=>{
   const o=el('div',{id:'ask'},'<b></b><form><input dir="auto" maxlength="40"><button>تأیید</button><button type="button" class="alt">انصراف</button></form>');
@@ -81,8 +107,8 @@ function ask(title,hint){return new Promise(done=>{
   o.querySelector('form').onsubmit=e=>{e.preventDefault();o.remove();done(i.value.trim())};
   o.querySelector('.alt').onclick=()=>{o.remove();done('')};document.body.append(o);i.focus()})}
 function logout(){
-  raw({a:'logout'});ready=false;ws.onclose=null;
-  ['aptok','apread','apx','ap3c','ap3r','ap3d','erec'].forEach(k=>{try{localStorage.removeItem(k)}catch{}});
+  raw({a:'logout'});ready=false;refreshToken=null;token=null;ws.onclose=null;
+  ['aptok','najva_rt','apread','apx','ap3c','ap3r','ap3d','erec'].forEach(k=>{try{localStorage.removeItem(k)}catch{}});
   setTimeout(()=>location.replace(location.pathname),150);
 }
 
@@ -161,7 +187,7 @@ const atBottom=()=>{const b=q('#msgs');return b.scrollHeight-b.scrollTop-b.clien
 const paintAll=k=>{if(k===cur&&app.classList.contains('open'))render(atBottom());else{list();if(k===cur)render()}};
 const on={
   ready(p){
-    me=p.me;token=p.token;ls.set('aptok',token);q('#auth')?.remove();
+    me=p.me;token=p.token||null;refreshToken=p.refresh_token||refreshToken;if(refreshToken)ls.set('najva_rt',refreshToken);q('#auth')?.remove();
     savedId=p.chats.find(c=>c.type==='s').id;
     pr.me=me.name;pr.uname=me.u;keep();
     if(me.photo)apX.pic.me=me.photo;else delete apX.pic.me;
@@ -172,7 +198,7 @@ const on={
     render(true);
     if(joinCode){raw({a:'join',code:joinCode});history.replaceState(null,'',location.pathname)}
   },
-  authfail(p){token=null;try{localStorage.removeItem('aptok')}catch{}showAuth(p.t)},
+  verifySent(p){q('#auth')?._setVerify?.(p.email);q('#auth')?._setMessage?.(p.t)},\n  authfail(p){token=null;refreshToken=null;try{localStorage.removeItem('najva_rt');localStorage.removeItem('aptok')}catch{}showAuth(p.t)},
   chat(p){const k=toKey(p.chat.id);addChat(p.chat);paintAll(k)},
   made(p){
     if(!p.id){removeChat(p.tmp);render();return note('ساختن انجام نشد')}

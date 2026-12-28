@@ -78,7 +78,7 @@ function showAuth(msg=''){
     const paint=()=>{
       f.elements.u.hidden=mode!=='register';f.elements.name.hidden=mode!=='register';
       f.elements.code.hidden=mode!=='verify';f.elements.p.hidden=mode==='verify';
-      f.elements.email.readOnly=mode==='verify';
+      f.elements.email.readOnly=mode==='verify';f.elements.p.required=mode!=='verify';f.elements.u.required=mode==='register';f.elements.code.required=mode==='verify';
       f.querySelector('.primary').textContent=mode==='register'?'ارسال کد تأیید':mode==='verify'?'تأیید ایمیل و ورود':'ورود';
       alt.textContent=mode==='login'?'حساب نداری؟ ثبت‌نام کن':mode==='register'?'حساب داری؟ وارد شو':'بازگشت به ورود';
       status.textContent=mode==='verify'?'کد ارسال‌شده به '+pendingEmail+' را وارد کن.':msg;

@@ -106,7 +106,7 @@ function showAuth(msg=''){
     const f=o.querySelector('form'),status=o.querySelector('.status'),alt=o.querySelector('.alt');
     let mode='login';
     const paint=()=>{
-      f.querySelector('[data-field="username"]').hidden=mode!=='register';
+      f.querySelector('[data-field="username"]').hidden=false;
       f.querySelector('[data-field="displayname"]').hidden=mode!=='register';
       f.querySelector('[data-field="email"]').hidden=mode!=='register';
       f.elements.p.required=true;f.elements.u.required=mode==='register';

@@ -285,7 +285,7 @@ async function auth(ws,q){
 /* ---------- HTTP ---------- */
 const TYPES={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',mp4:'video/mp4',webm:'video/webm',ogg:'audio/ogg',mp3:'audio/mpeg',m4a:'audio/mp4',pdf:'application/pdf'};
 const STATIC={'/':['index.html','text/html'],'/index.html':['index.html','text/html'],'/net.js':['net.js','text/javascript']};
-const server=http.createServer((req,res)=>{
+const server=http.createServer(async (req,res)=>{
   const url=new URL(req.url,'http://x');
   res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
   if(req.method==='GET'&&STATIC[url.pathname]){const [f,t]=STATIC[url.pathname];
@@ -304,7 +304,7 @@ const server=http.createServer((req,res)=>{
   }
   if(req.method==='POST'&&url.pathname==='/upload'){
     const access=String(req.headers.authorization||'').replace(/^Bearer /,'');
-    const authUser=await sbUser(access);
+    let authUser;try{authUser=await sbUser(access)}catch{return fail(401)}
     const user=authUser&&Object.values(db.users).find(x=>x.id==='u'+authUser.id);
     const fail=(code)=>{res.writeHead(code,{Connection:'close'});res.end()};
     if(!user || !(authUser.email_confirmed_at||authUser.confirmed_at))return fail(401);
@@ -331,7 +331,7 @@ wss.on('connection',(ws,req)=>{
     if(Date.now()-win>10000){win=Date.now();count=0}
     if(++count>600)return ws.close();
     try{const q=JSON.parse(raw);if(!q||typeof q!=='object')return;
-      if(!ws.uid){if(['auth','login','register'].includes(q.a))await auth(ws,q)}else handle(ws,q)}
+      if(!ws.uid){if(['auth','login','register','verify'].includes(q.a))await auth(ws,q)}else handle(ws,q)}
     catch(e){console.error('bad message:',e.message)}
   });
   ws.on('close',()=>{
